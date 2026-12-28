@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+const source=await readFile('native/mcp-server.mjs','utf8');
+const helper=source.slice(source.indexOf('async function offlineToolCall('),source.indexOf('\nfunction toolCall('));
+const format=source.slice(source.indexOf('function formatToolResult('),source.indexOf('\nfunction serialized('));
+const context=vm.createContext({activeStudioCall:{tool:'simulation_start'},recoveringSimulation:true,tail:new Promise(()=>{})});
+vm.runInContext(helper+'\n'+format,context);
+const result=await Promise.race([context.offlineToolCall(async()=>({ok:true,path:'guide.html'})),new Promise((_,reject)=>setTimeout(()=>reject(Error('Offline work joined the busy native queue')),200))]);
+assert.equal(result.structuredContent.path,'guide.html');
+assert.equal((await context.offlineToolCall(()=>{throw Error('Invalid guide input');})).isError,true);
+for(const target of ['buildSetupGuide','extractPlanarBoundaries','createMachiningBoundary','compareStockToModel'])assert(source.includes(`request=>offlineToolCall(()=>${target}(request))`));
+for(const target of ['inspectPlanarStock','inspectStockConnection','inspectStockSections'])assert(source.includes(`request=>offlineInspectionCall(${target},request)`));
+console.log('Offline file tools complete during pending Preview/recovery and preserve structured errors.');

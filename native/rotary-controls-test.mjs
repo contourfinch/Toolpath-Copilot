@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';import vm from 'node:vm';import {readFile} from 'node:fs/promises';
+const source=await readFile('native/bridge.js','utf8');
+function body(name){const a=source.indexOf(`function ${name}(`),b=source.indexOf('\nfunction ',a+1);return source.slice(a,b<0?undefined:b);}
+const context=vm.createContext({activeSetupKey:()=>0});vm.runInContext(body('validateRotaryPath')+'\n'+body('validateRequest')+'\n'+body('configureCreatedPath'),context);
+const status={project:{machining_mode:'rotary',stock_shape:'cylindrical',stock_diameter_mm:36}};
+const tool={toolType:0,fluteLength:22};const request={kind:'rotary_relief',name:'finish',object_ids:['mesh'],parameters:{startDepth:0,endDepth:8},settings:{finishing:[true],machining_allowance:[0]}};
+context.validateRequest(request);context.validateRotaryPath(request,tool,status);
+assert.throws(()=>context.validateRotaryPath(request,tool,{project:{...status.project,machining_mode:'three_axis'}}),/Rotary carving requires/);
+assert.throws(()=>context.validateRotaryPath({...request,parameters:{endDepth:19}},tool,status),/stock radius/);
+assert.throws(()=>context.validateRotaryPath({...request,parameters:{endDepth:NaN}},tool,status),/finite/);
+assert.throws(()=>context.validateRotaryPath(request,{toolType:5,fluteLength:22},status),/flat\/ball/);
+assert.throws(()=>context.validateRotaryPath(request,{toolType:0,fluteLength:5},status),/flute/);
+assert.throws(()=>context.validateRotaryPath({...request,settings:{bounding:2}},tool,status),/model bounding/);
+assert.throws(()=>context.validateRotaryPath({...request,selected_faces:{mesh:[1]}},tool,status),/whole models/);
+let written;context.readPath=()=>({depth:{},tools:[],type:11});context.writePath=(_object,value)=>{written=value;};
+context.configureCreatedPath('path',request,tool);
+assert.equal(written.type,11);assert.equal(written.haveTailTop,true);assert.equal(written.bounding,0);assert.equal(written.finishing[0],true);assert.equal(written.depth.endDepth,8);assert.equal(written.tools[0],tool);
+const project=await readFile('native/project-bridge.js','utf8');vm.runInContext(project,context);
+assert.throws(()=>context.validateNewProject({name:'rotary',machining_mode:'rotary',stock:{length:80,width:36,height:36}}),/cylindrical/);
+context.validateNewProject({name:'rotary',machining_mode:'rotary',stock:{shape:'cylindrical',length:80,diameter:36}});
+console.log('Rotary: project/stock constraints, radial depth/reach, model-only selection and derived rough/finish settings passed');

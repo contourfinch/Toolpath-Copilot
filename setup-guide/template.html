@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual setup guide</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#19262d;font:16px/1.5 system-ui,sans-serif}main{max-width:1500px;margin:auto;padding:24px}header{display:flex;align-items:center;justify-content:space-between;gap:20px}h1{font-size:26px;margin:0}h2{font-size:23px;margin:0 0 12px}.sub{color:#53646e;margin:5px 0 20px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:22px}.viewport{position:relative;min-height:570px;background:#e8edf0;border-radius:12px;overflow:hidden}.viewport canvas{display:block;width:100%;height:100%;touch-action:none}.overlay{max-width:calc(100% - 32px);position:absolute;left:16px;top:16px;pointer-events:none;background:#fffffff0;border-radius:7px;padding:8px 12px;font-size:14px}.controls{display:flex;gap:12px;flex-wrap:wrap;margin:15px 0;align-items:center}button{font:inherit;border:1px solid #c1ccd2;border-radius:7px;background:white;padding:9px 16px;cursor:pointer}button:disabled{opacity:.35;cursor:default}button.primary{background:#183c4d;color:white;border-color:#183c4d}.panel{background:white;border-radius:12px;padding:24px}.eyebrow{font-size:14px;color:#526b78;margin-bottom:8px}.panel p{margin:12px 0}.note{font-size:14px;color:#52616b}.evidence{border-top:1px solid #dfe5e8;padding-top:12px;margin-top:18px}.evidence a{color:#165a79}.legend{display:flex;gap:18px;font-size:14px;margin:10px 0}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}.footer{font-size:13px;color:#5a6c76;margin-top:18px}label{cursor:pointer}a{color:#145773}#error{background:#fff0eb;padding:15px;color:#9a3018}progress{width:100%;height:6px;accent-color:#315f73;border:0} @media(max-width:850px){.layout{grid-template-columns:1fr}.viewport{min-height:420px}main{padding:14px}.panel{padding:18px}}
+main{max-width:1700px}.layout{grid-template-columns:repeat(2,minmax(0,1fr))}.instructions-panel{grid-column:1/-1}.simulation-panel{min-width:0}.simulation-images figure{margin:0 0 18px}.simulation-images img{display:block;width:100%;max-height:620px;object-fit:contain;background:#e8edf0;border-radius:8px}.simulation-images figcaption{font-size:14px;color:#52616b;margin-top:8px}.empty-simulation{padding:24px;border:1px dashed #9babb4;border-radius:8px;color:#52616b;background:#f7f9fa}.evidence a{overflow-wrap:anywhere}@media(max-width:900px){.layout{grid-template-columns:1fr}.viewport{min-height:420px}}
+.annotation-label{position:absolute;transform:translate(-50%,-50%);background:#fffffff2;border:1px solid currentColor;border-radius:5px;padding:3px 7px;font-size:13px;font-weight:600;pointer-events:none;white-space:nowrap}#actions{display:flex;gap:12px;flex-wrap:wrap}#actions p{background:#edf3f5;border-radius:6px;padding:8px 12px;margin:0 0 12px}summary{cursor:pointer;color:#285d75}#setup-details[open]{border-top:1px solid #dfe5e8;padding-top:12px}.instructions-panel{padding:18px 24px}.overlay{max-width:70%;white-space:nowrap}
+</style></head><body><main>
+<header><div><h1 id="title"></h1><p class="sub">Makera Z1 Pro · setup sequence · software proposal</p></div><span id="count"></span></header>
+<!-- STOCK_ACCURACY_TAB --><div id="error" hidden></div><div class="layout"><section><h2 id="cad-title">Expected CAD · interactive</h2>
+<div class="viewport" id="viewport"><div class="overlay" id="state-label"></div><div id="annotation-labels"></div></div>
+<div class="controls"><button id="previous">← Previous</button><button id="next" class="primary">Next →</button><button id="compare">Before cut</button><button id="face-view">Machined face</button><button id="part-view">Part view</button><button id="bed-view">Bed overview</button><button id="other-face" hidden>Inspect other face</button></div>
+<div id="pcb-controls" hidden><label>Process stage <select id="pcb-stage" style="font:inherit;padding:8px;max-width:100%"></select></label><p id="pcb-status" class="note"></p><p id="pcb-tool"></p><p class="note">Copper → isolated tracks → green cured mask → exposed copper pads → board holes → retained outline → manual release. Gold bridges show conservative tab cores, not exact native tab surfaces. Native captures keep their original colors.</p><div class="legend"><span><i class="dot" style="background:#c4864c"></i>Copper</span><span><i class="dot" style="background:#d7c58c"></i>FR4 / isolation groove</span><span><i class="dot" style="background:#08643e"></i>Cured solder mask</span></div></div>
+<div class="controls"><label>View <select id="stock-view" style="font:inherit;padding:8px;border:1px solid #c1ccd2;border-radius:7px"><option id="expected-stock-option" value="expected">Expected stock · cumulative</option><option value="wireframe">Wireframe blank + finished target</option></select></label></div>
+<p id="step-notice" class="note"></p>
+<progress id="progress" max="1" value="0" aria-label="Guide progress"></progress>
+<div class="controls"><label><input id="fixtures" type="checkbox" checked> Fixtures</label><label><input id="target" type="checkbox"> Finished target overlay</label><label><input id="probe" type="checkbox" checked> Probe illustration</label></div>
+<div class="legend"><span><i class="dot" style="background:#c59a54"></i>Expected stock</span><span><i class="dot" style="background:#54a0bc"></i>Target overlay</span><span><i class="dot" style="background:#4f626e"></i>Fixture</span></div>
+<div class="note">Drag to orbit · scroll to zoom. Markers illustrate the setup; verify physical contact and clearance.</div>
+</section><section class="panel simulation-panel"><h2 id="simulation-title">Actual simulation</h2><p id="simulation-scope" class="note"></p><p id="simulation-empty" class="empty-simulation"></p><div id="simulation-images" class="simulation-images"></div></section>
+<aside class="panel instructions-panel"><div id="phase" class="eyebrow"></div><h2 id="step-title"></h2><div id="actions"></div><details id="setup-details"><summary>Setup details &amp; files</summary><div id="instructions"></div><p id="datum" class="note"></p><p id="expected-scope" class="note"></p><p id="expected-limits" class="note"></p><p id="stock-history" class="note"></p><div id="evidence" class="evidence"></div></details></aside></div>
+<p id="stock-footer" class="footer">Expected stock = nominal geometry, not exported simulation. Fixture/probe, rotary and soft-jaw envelopes are illustrative; mounting, grip, fasteners, clearance and physical registration require measurement. No machine connection or motion controls.</p>
+<p class="footer">Bed reference: <a href="https://github.com/cinetronixlabs/makera-z1-bed-cad-files">cinetronix / cinetronixlabs</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; Aluminum_Base tessellated for display. Three.js © its contributors, MIT. <a href="https://wiki.makera.com/en/Z1/QuickStart">Makera probe documentation</a>.</p>
+<details class="footer"><summary>Three.js license</summary><pre style="white-space:pre-wrap"><!-- THREE_LICENSE --></pre></details>
+</main><script>/* THREE_RUNTIME */</script><script>
+const DATA=/* GUIDE_DATA */;
+const ui=id=>document.getElementById(id);
+let index=0,showIncoming=false,scene,camera,renderer,stockGroup,targetGroup,stockEnvelope,fixtures,probe,origin,partMeshes,targetSolidMaterial,targetOverlayMaterial,annotations,annotationLabels=[],azimuth=.9,elevation=.65,distance=165,focus=new THREE.Vector3(0,0,27);
+/* PCB_RUNTIME */
+/* STOCK_ACCURACY_CONTROLS */
+main();
+function main(){
+  if(DATA.stock.pcb){preparePcbSurfaces().then(startGuide).catch(guideError);return;}
+  startGuide();
+}
+function guideError(error){ui('error').hidden=false;ui('error').textContent='The 3D guide could not start: '+error.message;throw error;}
+function startGuide(){
+  try{
+    ui('title').textContent=DATA.plan.title;
+    createScene();createParts();bindControls();const placementOnly=DATA.plan.steps.every(s=>s.placement_only);ui('stock-view').value=placementOnly?'wireframe':'expected';ui('stock-view').disabled=placementOnly;updateStep();
+    const resize=()=>{const v=ui('viewport');if(!v.clientWidth||!v.clientHeight)return;renderer.setSize(v.clientWidth,v.clientHeight);camera.aspect=v.clientWidth/v.clientHeight;camera.updateProjectionMatrix();render();};
+    new ResizeObserver(resize).observe(ui('viewport'));resize();
+    window.guide={next:()=>changeStep(1),previous:()=>changeStep(-1),state:()=>({index,step:DATA.plan.steps[index].id,stock:displayedStock(DATA.plan.steps[index]),before:showIncoming,view:ui('stock-view').value,triangles:renderer.info.render.triangles})};
+  }catch(error){guideError(error);}
+}
+function createScene(){
+  scene=new THREE.Scene();scene.background=new THREE.Color('#e8edf0');
+  camera=new THREE.PerspectiveCamera(38,1,DATA.stock.pcb?2:.1,DATA.stock.pcb?1000:2500);camera.up.set(0,0,1);
+  renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.outputColorSpace=THREE.SRGBColorSpace;ui('viewport').appendChild(renderer.domElement);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x8999a3,2));
+  const light=new THREE.DirectionalLight(0xffffff,2.4);light.position.set(80,60,180);scene.add(light);
+}
+function createParts(){
+  fixtures=new THREE.Group();scene.add(fixtures);
+  for(const [name,data] of Object.entries(DATA.fixture.parts)){const m=mesh(data,name==='bed'?'#aab8c0':name==='backing'?'#a38c69':'#4f626e');m.name=name;m.userData.fixtureModes=data.fixture_modes??[data.fixture_mode??(name==='bed'?'all':'vise')];m.userData.nominalGrip=data.nominal_grip_mm??DATA.fixture.nominal_grip_mm;fixtures.add(m);}
+  partMeshes={};for(const [name,data] of Object.entries(DATA.stock.states))partMeshes[name]=data.pcb?pcbStockMesh(data):mesh(data,'#c59a54');
+  stockGroup=new THREE.Group();scene.add(stockGroup);
+  stockEnvelope=new THREE.Group();scene.add(stockEnvelope);
+  targetGroup=new THREE.Group();const targetData=DATA.stock.states[DATA.plan.target_state??DATA.plan.steps.at(-1).stock];const target=targetData.pcb?pcbStockMesh(targetData):mesh(targetData,'#54a0bc');targetGroup.add(target);scene.add(targetGroup);
+  targetOverlayMaterial=new THREE.MeshStandardMaterial({color:'#54a0bc',transparent:true,opacity:.27,depthWrite:false,side:THREE.DoubleSide});targetSolidMaterial=new THREE.MeshStandardMaterial({color:'#c59a54',roughness:.65,metalness:.15,flatShading:true,side:THREE.DoubleSide});
+  probe=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(7,7,21,24),new THREE.MeshStandardMaterial({color:'#e4e6e8'}));body.rotation.x=Math.PI/2;body.position.z=30;probe.add(body);
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,20,12),new THREE.MeshStandardMaterial({color:'#b0bdc4'}));shaft.rotation.x=Math.PI/2;shaft.position.z=11;probe.add(shaft);
+  const ball=new THREE.Mesh(new THREE.SphereGeometry(1.3,18,14),new THREE.MeshStandardMaterial({color:'#b32b47'}));ball.position.z=1.3;probe.add(ball);scene.add(probe);
+  origin=new THREE.AxesHelper(10);scene.add(origin);
+  annotations=new THREE.Group();scene.add(annotations);
+}
+function mesh(data,color){
+  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(data.positions.flat(),3));geometry.setIndex(data.triangles.flat());geometry.computeVertexNormals();
+  return new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color,roughness:.65,metalness:.15,flatShading:true,side:THREE.DoubleSide}));
+}
+function bindControls(){
+  if(DATA.stock.pcb){ui('pcb-controls').hidden=false;ui('other-face').hidden=false;ui('other-face').onclick=inspectPcbOtherFace;DATA.plan.steps.forEach((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+s.title;ui('pcb-stage').appendChild(o);});ui('pcb-stage').onchange=()=>{index=Number(ui('pcb-stage').value);updateStep();};}
+  ui('previous').onclick=()=>changeStep(-1);ui('next').onclick=()=>changeStep(1);
+  for(const id of ['fixtures','target','probe'])ui(id).onchange=()=>{applyVisibility();render();};
+  ui('stock-view').onchange=()=>{showIncoming=false;showStock(DATA.plan.steps[index]);applyVisibility();render();};
+  ui('bed-view').onclick=()=>{distance=420;focus.set(0,0,5);render();};
+  ui('part-view').onclick=()=>{azimuth=.9;elevation=.65;framePart(DATA.plan.steps[index]);render();};
+  ui('face-view').onclick=()=>{azimuth=-Math.PI/2;elevation=1.4;framePart(DATA.plan.steps[index]);render();};
+  ui('compare').onclick=()=>{if(ui('compare').disabled)return;showIncoming=!showIncoming;showStock(DATA.plan.steps[index]);applyVisibility();render();};
+  let drag=null;const canvas=renderer.domElement;
+  canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
+  canvas.addEventListener('pointermove',e=>{if(!drag)return;azimuth-=(e.clientX-drag.x)*.008;elevation=Math.max(-.1,Math.min(1.45,elevation+(e.clientY-drag.y)*.007));drag={x:e.clientX,y:e.clientY};render();});
+  canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);
+  canvas.addEventListener('wheel',e=>{e.preventDefault();distance=Math.max(65,Math.min(800,distance*Math.exp(e.deltaY*.001)));render();},{passive:false});
+  window.addEventListener('keydown',e=>{if(e.key==='ArrowRight')changeStep(1);if(e.key==='ArrowLeft')changeStep(-1);});
+}
+function changeStep(delta){index=Math.max(0,Math.min(DATA.plan.steps.length-1,index+delta));updateStep();}
+function updateStep(){
+  const step=DATA.plan.steps[index];showIncoming=false;showStock(step);
+  setPose(stockGroup,step.part_to_fixture_column_major);setPose(targetGroup,step.part_to_fixture_column_major);
+  updateStockEnvelope(step);
+  positionFixtureGrips(step);
+  const top=step.top_z_mm;origin.position.set(0,0,step.origin_z_mm??top);probe.position.set(...(step.probe_point_mm??[0,0,top]));
+  ui('step-title').textContent=step.title;ui('phase').textContent=step.phase;ui('count').textContent=`${index+1} / ${DATA.plan.steps.length}`;
+  renderInstructions(step);updateAnnotations(step);renderEvidence(step);
+  ui('stock-history').textContent=step.incoming_stock?`Stock progression: ${step.incoming_stock} → ${step.stock}`:step.step_kind==='seat'||step.step_kind==='lift'?`Carried stock: ${step.stock} · unchanged until the machining-result step`:'';
+  ui('previous').disabled=index===0;ui('next').disabled=index===DATA.plan.steps.length-1;ui('progress').value=index/(DATA.plan.steps.length-1||1);
+  if(step.presentation?.result_view){const face=step.step_kind==='result'&&step.presentation.result_view==='face';azimuth=face?-Math.PI/2:.9;elevation=face?1.4:.65;}
+  framePart(step);applyVisibility();render();
+}
+function displayedStock(step){return showIncoming?(DATA.stock.states[step.stock].previous_state??step.stock):step.stock;}
+function showStock(step){stockGroup.clear();stockGroup.add(partMeshes[displayedStock(step)]);}
+function renderInstructions(step){
+  const defaults={seat:['Clamp the surviving stock lands in the shown pose.','Re-establish the datum before cutting.'],result:['Compare the expected stock with the native preview.'],manual:step.instructions.slice(0,3),lift:['Stop machining, release the grip and lift clear before turning.']};
+  const actions=step.presentation?.actions?.[step.step_kind??'result']??defaults[step.step_kind]??['Check the shown pose and the setup details before cutting.'];
+  ui('actions').replaceChildren(...actions.map(text=>{const p=document.createElement('p');p.textContent=text;return p;}));
+  ui('instructions').replaceChildren(...[...new Set(step.instructions)].filter(text=>text!==step.datum&&text!==step.contact_description).map(text=>{const p=document.createElement('p');p.textContent=text;return p;}));
+  ui('datum').textContent=(step.contact_description?'Grip/support: '+step.contact_description+' · ':'')+'Datum: '+step.datum;
+  ui('expected-scope').textContent=step.expected_scope??'';
+  ui('expected-limits').textContent=[...new Set(step.expected_limitations??[])].join(' ');
+  ui('step-notice').textContent=step.presentation?.notice??(DATA.stock.pcb?'Illustrated material state; not native simulation.':step.placement_only?'Intermediate stock unavailable.':step.lifted?'Illustrated lift; not a planned motion.':'Nominal CAD; native preview uses an independent blank.');
+  ui('setup-details').open=false;
+}
+function updateAnnotations(step){
+  for(const arrow of annotations.children)arrow.traverse(child=>{child.geometry?.dispose();child.material?.dispose();});
+  annotations.clear();annotationLabels=[];ui('annotation-labels').replaceChildren();
+  if(step.hide_stock||step.lifted)return;
+  for(const item of step.presentation?.annotations??[]){
+    const point=new THREE.Vector3(...item.point_mm),offset=new THREE.Vector3(...item.offset_mm),labelPoint=point.clone().add(offset);
+    const group=new THREE.Group();if(item.frame!=='fixture')setPose(group,step.part_to_fixture_column_major);
+    const color=item.kind==='datum'?'#a82b57':item.kind==='keep'?'#146f8c':'#2c7855';
+    group.add(new THREE.ArrowHelper(offset.clone().multiplyScalar(-1).normalize(),labelPoint,offset.length(),color,2,1));annotations.add(group);
+    const label=document.createElement('div');label.className='annotation-label';label.textContent=item.label;label.style.color=color;ui('annotation-labels').appendChild(label);
+    annotationLabels.push({label,point:labelPoint,group});
+  }
+}
+function framePart(step){
+  if(step.hide_stock){distance=420;focus.set(0,0,5);return;}
+  const box=new THREE.Box3().setFromObject(stockGroup);
+  box.getCenter(focus);
+  if(step.camera_focus_z_mm!==undefined)focus.z=step.camera_focus_z_mm;
+  const diameter=Math.hypot(box.max.x-box.min.x,box.max.y-box.min.y,box.max.z-box.min.z);
+  distance=step.view_distance??Math.max(165,diameter/(2*Math.sin(camera.fov*Math.PI/360))*1.1);
+}
+function updateStockEnvelope(step){
+  for(const child of stockEnvelope.children){child.geometry.dispose();child.material.dispose();}stockEnvelope.clear();
+  if(!step.stock_envelope)return;
+  const box=new THREE.Mesh(new THREE.BoxGeometry(...step.stock_envelope.size_mm),new THREE.MeshBasicMaterial({color:'#946622',wireframe:true,transparent:true,opacity:.35}));
+  stockEnvelope.add(box);setPose(stockEnvelope,step.stock_envelope.cam_to_fixture_column_major);
+}
+function positionFixtureGrips(step){
+  for(const [name,sign,opens] of [['fixed-jaw',-1,false],['moving-jaw',1,true],['screw',1,false],['round-fixed',-1,false],['round-moving',1,true]]){
+    const part=fixtures.getObjectByName(name);if(!part)continue;
+    const nominal=part.userData.nominalGrip;
+    part.position.x=sign*((step.grip_width_mm??nominal)-nominal)/2+(opens&&step.open_jaws?16:0);
+  }
+}
+function renderEvidence(step){
+  ui('evidence').replaceChildren();ui('simulation-images').replaceChildren();
+  if(step.project){const p=document.createElement('p');p.textContent='CAM project: '+step.project;ui('evidence').appendChild(p);}
+  const images=(step.evidence??[]).filter(item=>item.image_data_url&&item.role!=='cad_image');
+  ui('simulation-empty').hidden=images.length>0;
+  const handling=step.show_evidence===false||['seat','lift'].includes(step.step_kind);
+  const missing=step.simulation?.completion_verified?'Simulation completed; no stock capture is linked.':'No simulation capture available yet.';
+  ui('simulation-empty').textContent=step.simulation_missing_reason??(handling?'Handling/reference step — no cutting. Select a machining-result step to view its simulation.':missing);
+  ui('simulation-title').textContent=step.simulation?.completion_verified?(images.length?'Completed native preview':'Completed simulation · capture missing'):'Actual simulation evidence';
+  ui('simulation-scope').textContent=images.length?`${step.simulation?.scope??'Independent blank'} · review: ${step.simulation?.quality_verdict??'see setup details'}.`:'';
+  for(const item of step.evidence??[]){
+    const a=document.createElement('a');a.textContent=item.label;a.href=item.path;a.target='_blank';a.rel='noopener';const p=document.createElement('p');p.appendChild(a);ui('evidence').appendChild(p);
+    if(!images.includes(item))continue;
+    const figure=document.createElement('figure'),image=document.createElement('img'),caption=document.createElement('figcaption');
+    image.src=item.image_data_url;image.alt=item.label;caption.textContent=item.label;figure.appendChild(image);figure.appendChild(caption);ui('simulation-images').appendChild(figure);
+  }
+}
+function setPose(group,values){group.matrixAutoUpdate=false;group.matrix.fromArray(values);group.matrixWorldNeedsUpdate=true;}
+function applyVisibility(){
+  const step=DATA.plan.steps[index],wire=ui('stock-view').value==='wireframe';
+  fixtures.visible=ui('fixtures').checked;
+  for(const m of fixtures.children)m.visible=m.userData.fixtureModes.includes('all')||m.userData.fixtureModes.includes(step.fixture_mode??'vise');
+  stockGroup.visible=!step.hide_stock&&!wire&&!step.placement_only;
+  stockEnvelope.visible=!step.hide_stock&&wire;origin.visible=!step.hide_stock;
+  targetGroup.visible=!step.hide_stock&&(wire||ui('target').checked);
+  if(DATA.stock.pcb)targetGroup.traverse(o=>{if(o.isMesh)o.material=wire?targetSolidMaterial:targetOverlayMaterial;});
+  else targetGroup.children[0].material=wire?targetSolidMaterial:targetOverlayMaterial;
+  probe.visible=ui('probe').checked&&!!step.probe_point_mm;
+  ui('cad-title').textContent=wire?'Bed/workholding placement · blank envelope':step.presentation?.stock_quality==='coarse'?'Stock progression · coarse CAD':'Expected CAD · cumulative stock';
+  if(!wire&&DATA.stock.representation==='directional_access_grid')ui('cad-title').textContent='Expected stock · cumulative';
+  if(DATA.stock.representation==='native_simulation_stock'){
+    if(!wire)ui('cad-title').textContent='Native simulation stock · cumulative';
+    ui('expected-stock-option').textContent='Native simulation stock · cumulative';
+    ui('stock-footer').textContent='Stock exported from completed native simulations; the display mesh is resampled. Fixture placement is illustrative. No machine connection or motion controls.';
+  }
+  ui('state-label').textContent=step.hide_stock?'Bed reference':wire?'Finished target + blank envelope':step.placement_only?'Intermediate stock unavailable':step.lifted?'Lift · carry previous stock':step.step_kind==='seat'?'Incoming stock':step.step_kind==='result'?'After machining · expected CAD':'Expected CAD';
+  if(!wire&&DATA.stock.representation==='directional_access_grid'&&step.step_kind==='result')ui('state-label').textContent='After machining · nominal stock';
+  if(!wire&&DATA.stock.representation==='native_simulation_stock'&&step.step_kind==='result')ui('state-label').textContent='After machining · exported native stock';
+  if(showIncoming)ui('state-label').textContent='Before this cut · same pose';
+  ui('compare').disabled=wire||step.step_kind!=='result'||!DATA.stock.states[step.stock].previous_state;
+  ui('compare').textContent=showIncoming?'Show result':'Before cut';
+  annotations.visible=!wire&&ui('fixtures').checked&&!step.hide_stock;
+  ui('target').disabled=wire;
+  if(DATA.stock.pcb){renderPcbStatus(step);ui('pcb-stage').value=index;}
+}
+function render(){
+  if(DATA.stock.pcb)renderPcbStatus(DATA.plan.steps[index]);
+  camera.position.set(focus.x+distance*Math.cos(elevation)*Math.cos(azimuth),focus.y+distance*Math.cos(elevation)*Math.sin(azimuth),focus.z+distance*Math.sin(elevation));camera.lookAt(focus);renderer.render(scene,camera);
+  for(const item of annotationLabels){
+    const p=item.group.localToWorld(item.point.clone()).project(camera);
+    item.label.hidden=!annotations.visible||p.z< -1||p.z>1||Math.abs(p.x)>1||Math.abs(p.y)>1;
+    item.label.style.left=`${(p.x+1)*50}%`;item.label.style.top=`${(1-p.y)*50}%`;
+  }
+}
+</script></body></html>

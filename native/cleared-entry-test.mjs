@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+const source=await readFile('native/bridge.js','utf8');
+const start=source.indexOf('function requiredMillingReach('),end=source.indexOf('\nfunction ',start+1);
+const ctx=vm.createContext({});vm.runInContext(source.slice(start,end),ctx);
+const request={kind:'relief3d',object_ids:['model'],cleared_by_path_id:'rough',parameters:{startDepth:7,endDepth:9}};
+const path={id:'rough',type:6,emPathState:1,selectedmeshes:['model'],depth:{endDepth:9},machining_allowance:[0],lstSideAllowance:[0]};
+assert.equal(ctx.requiredMillingReach(request,[path]),2);
+assert.equal(ctx.requiredMillingReach({...request,cleared_by_path_id:undefined},[]),9);
+for(const change of [{emPathState:0},{selectedmeshes:['other']},{machining_allowance:[0.3]},{machining_allowance:undefined},{depth:{endDepth:6}}])assert.throws(()=>ctx.requiredMillingReach(request,[{...path,...change}]),/Cleared entry/);
+console.log('Cleared-entry reach checks passed');

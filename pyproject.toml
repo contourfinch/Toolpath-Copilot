@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=65", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "makera-planning"
+version = "0.1.0"
+description = "Offline directional stock and retained-carrier planning for CAM proposals"
+readme = "makera_planning/README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy>=2,<3", "scipy>=1.14,<2", "build123d>=0.13,<0.14", "Pillow>=11", "shapely>=2,<3", "ezdxf>=1.4,<2", "matplotlib>=3.9,<4"]
+
+[tool.setuptools]
+packages = ["makera_planning"]
+
+[tool.setuptools.package-data]
+makera_planning = ["cluster_view.html", "cluster_model.js"]

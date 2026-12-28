@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {inspectionLayout,suggestInspectionRegions} from './inspection-regions.mjs';
+const positions=[-1,-1,0,1,-1,0,0,1,0,-.12,-.1,1,-.02,-.1,1,-.07,.05,1,.02,-.1,1,.12,-.1,1,.07,.05,1];
+const mesh={id:'mesh',model_id:1,world_matrix_column_major:[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],positions,indices:[0,1,2,3,4,5,6,7,8],vertex_face_ids:[1,1,1,2,2,2,3,3,3],faces:[{id:1,world_bounds_mm:{min:[-1,-1,0],max:[1,1,0]}},{id:2,world_bounds_mm:{min:[-.12,-.1,1],max:[-.02,.05,1]}},{id:3,world_bounds_mm:{min:[.02,-.1,1],max:[.12,.05,1]}}]};
+const snapshot={meshes:[mesh],frame:{camera:{eye:[0,0,10],target:[0,0,0],up:[0,1,0],orthographic_extents:[-2,2,2,-2]},viewport:{width:400,height:400},visible_model_ids:[1]}};
+const view=inspectionLayout(snapshot,{object_id:'mesh',face_ids:[2,3],label_limit:1});
+assert.equal(view.layout.labels.length,1);assert.equal(view.visibility.unlabeled_visible_face_ids.length,1);
+assert.deepEqual(view.visibility.not_visible_face_ids,[]);
+assert.throws(()=>inspectionLayout(snapshot,{object_id:'mesh',face_ids:[999]}),/face IDs/);
+const suggestions=suggestInspectionRegions(snapshot,{limit:1});
+assert.equal(suggestions.regions.length,1);assert.deepEqual(new Set(suggestions.regions[0].face_ids),new Set([2,3]));
+const hidden={...snapshot,frame:{...snapshot.frame,visible_model_ids:[]}};
+assert.deepEqual(suggestInspectionRegions(hidden).regions,[]);
+assert.deepEqual(inspectionLayout(hidden,{object_id:'mesh',face_ids:[2]}).visibility.not_visible_face_ids,[2]);
+console.log('Inspection regions: selective labels, omission/visibility reports, bounded proximity groups and hidden models passed');

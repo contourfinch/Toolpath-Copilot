@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock accuracy</title>
+<style>
+:root{color-scheme:light;--text:#102632;--muted:#50646c;--line:#cbd6d9;--paper:#f4f7f7;--target:#758792;--excess:#1478d5;--overcut:#d64145;--excluded:#c99d36;font:15px/1.45 system-ui,sans-serif;color:var(--text);background:var(--paper)}
+*{box-sizing:border-box}body{margin:0}main{max-width:1700px;margin:auto;padding:clamp(14px,2.4vw,36px)}h1{font-size:clamp(22px,2.2vw,34px);line-height:1.15;letter-spacing:-.03em;margin:0 0 7px}.scope{color:var(--muted);max-width:110ch;margin:0}.scope strong{color:var(--text);font-weight:620}.metrics{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-block:1px solid var(--line);margin:18px 0;background:#fff}.metrics div{padding:12px 9px;border-left:1px solid var(--line)}.metrics div:first-child{border-left:0}dt{font-size:12px;color:var(--muted)}dd{margin:2px 0 0;font:600 clamp(15px,1.35vw,22px)/1.4 ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}dd small{font:500 11px system-ui;color:var(--muted)}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 218px;gap:12px}.stage{position:relative;background:#e8eef0;border:1px solid var(--line);border-radius:8px;overflow:hidden;height:clamp(390px,63vh,830px);min-width:0}.stage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}.stage canvas:active{cursor:grabbing}.caption{position:absolute;bottom:10px;left:12px;max-width:calc(100% - 24px);background:#f8fafae8;color:#354952;border-radius:4px;padding:3px 8px;font-size:12px;pointer-events:none}
+aside{background:white;border:1px solid var(--line);border-radius:8px;padding:13px 15px;align-self:start}fieldset{border:0;border-bottom:1px solid var(--line);padding:0 0 12px;margin:0 0 12px}fieldset:last-child{border:0;margin:0;padding:0}legend{padding:0 0 7px;font-size:14px;font-weight:650}button,select{font:inherit;color:var(--text);background:#fff;border:1px solid #aebdc3;border-radius:4px;padding:5px 8px}button:hover,select:hover{border-color:#48616b}button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid #194c6e;outline-offset:1px}button[aria-pressed=true]{background:#dce9ec;border-color:#7899a4}label{display:flex;align-items:center;gap:7px}.layer{padding:4px 0}.layer input{margin:0;accent-color:#324f5c}.layer i{width:12px;height:12px;border-radius:3px;border:1px solid #19384633}.layer.unavailable{opacity:.55}.control{display:flex;justify-content:space-between;align-items:center;gap:6px;color:var(--muted);font-size:12px;margin-top:8px}input[type=range]{width:100%;margin:6px 0 0;accent-color:#3a6371}.views{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}.views button{font-size:13px}select{font-size:13px}.scope-note{font-size:13px;color:var(--muted);margin:8px 0 0}.scope-note[hidden]{display:none}
+@media(max-width:900px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.metrics div{border:0}.workspace{grid-template-columns:minmax(0,1fr) 185px}}
+@media(max-width:640px){.workspace{display:flex;flex-direction:column}.stage{height:55vh;min-height:320px}.metrics{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0}.metrics div{padding:7px}.caption{font-size:11px}aside{width:100%;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}fieldset{border:0;margin:0;padding:0}}
+.layer{position:relative}.sampling-tip{display:none;position:absolute;z-index:4;right:0;top:100%;width:max-content;max-width:215px;background:#233b46;color:white;font-size:12px;padding:5px 8px;border-radius:4px;box-shadow:0 2px 6px #19313b32;pointer-events:none}.layer:hover .sampling-tip,.layer:focus-within .sampling-tip{display:block}
+#scores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+#scores:empty{display:none}#scores section{background:white;border:1px solid var(--line);border-radius:8px;padding:10px 15px}
+#scores b{font-size:clamp(18px,1.7vw,26px);display:block;letter-spacing:-.03em}
+#scores small{color:var(--muted);display:block}#scores .fail{color:#ae3c22}#scores .pass{color:#007667}
+#modes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}#modes:empty{display:none}
+#modes button{cursor:pointer}#modes [aria-pressed=true]{background:#006b67;color:white}#modes span{font-size:13px;margin-left:4px}
+#method{font-size:13px;color:var(--muted);margin:8px 0}.metrics{margin:10px 0;grid-template-columns:repeat(auto-fit,minmax(138px,1fr))}
+@media(max-width:640px){#scores{grid-template-columns:1fr 1fr}#scores section:last-child{grid-column:span 2}}
+</style>
+</head>
+<body><main>
+<header><h1 id="title">Stock accuracy</h1><p class="scope"><strong>Evaluated scope</strong> <span id="scope"></span></p><p class="scope-note" id="exclusions" hidden></p><p class="scope-note" id="scope-note" hidden></p></header>
+<div id="scores"></div><div id="method"></div><dl class="metrics" id="metrics"></dl>
+<div id="modes"></div><div class="workspace"><section class="stage" id="stage" aria-label="Interactive stock comparison"><span class="caption" id="caption">Drag to orbit · Shift-drag to pan · Scroll to zoom</span></section>
+<aside aria-label="Comparison controls"><fieldset><legend>Layers</legend><div id="layers"></div><label class="control" for="opacity">Target opacity <output id="opacity-value">40%</output></label><input id="opacity" aria-label="Target opacity" type="range" min="0" max="100" value="40"></fieldset>
+<fieldset><legend>View</legend><div class="views" id="views"></div></fieldset>
+<fieldset><legend>Cross-section</legend><label class="control" for="axis">Cut along <select id="axis"><option value="">Off</option><option>X</option><option>Y</option><option>Z</option></select></label><label class="control" for="slice">Position <output id="slice-value">—</output></label><input id="slice" type="range" min="0" max="1000" value="500" disabled><label class="control"><span>Show upper side</span><input id="reverse" type="checkbox" disabled></label></fieldset></aside></div>
+</main><script id="payload" type="application/json">/* PAYLOAD */</script><script>/* THREE */</script><script>/* SOFTWARE */</script><script>/* VIEWER */</script></body></html>

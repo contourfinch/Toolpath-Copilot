@@ -1,0 +1,14 @@
+<style>
+#guide-sections{display:flex;gap:6px;border-bottom:1px solid #c1ccd2;margin:5px 0 16px;padding-bottom:7px}
+#guide-sections button{padding:6px 15px}
+#guide-sections button[aria-pressed=true]{color:white;background:#183c4d;border-color:#183c4d}
+#stock-accuracy-panel iframe{display:block;width:100%;height:clamp(580px,82vh,1100px);border:1px solid #c1ccd2;border-radius:8px;background:#f4f7f7}
+main.accuracy-open>.layout,main.accuracy-open>#error,main.accuracy-open>.footer{display:none}
+</style>
+<nav aria-label="Guide sections" id="guide-sections">
+<button id="guide-section" type="button" aria-pressed="true">Setup guide</button>
+<button id="accuracy-section" type="button" aria-pressed="false" aria-controls="stock-accuracy-panel">Accuracy</button>
+</nav>
+<section id="stock-accuracy-panel" aria-label="Stock accuracy" hidden>
+<iframe id="stock-accuracy-frame" sandbox="allow-scripts" referrerpolicy="no-referrer" title="Interactive stock accuracy comparison"></iframe>
+</section>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock review · Areas to inspect</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#19394d;font:15px/1.48 "Segoe UI",sans-serif}main{max-width:1480px;padding:24px 3vw;margin:auto}header,.row,nav,.stats{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-.8px}h2{font-size:23px}small,.muted,footer{font-size:13px;color:#516c7d}b{font-weight:650}a{color:#006b69}aside,section,.stats{background:white;border:1px solid #d5e0e5;border-radius:13px}article{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px}aside{padding:10px;height:max-content}section{padding:17px 22px}.stats{margin:15px 0;padding:12px 20px}.stats b{font-size:18px;display:block}.stats small,.key{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}.key{color:#006b69}
+button,select{font:inherit;cursor:pointer;color:inherit;background:white;border:1px solid #cfdae1;border-radius:7px;padding:6px 12px}button:hover{background:#e8f5f4}button[aria-pressed=true]{color:white;background:#066b66;border-color:#066b66}
+select{width:100%;margin-bottom:7px}#list{max-height:68vh;overflow:auto}#list button{display:block;width:100%;text-align:left;padding:10px;border:1px solid transparent;line-height:1.4;margin-bottom:3px}#list button[aria-pressed=true]{background:#e7f6f4;border-color:#74bcb2;color:#123e43}#list span{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;margin-right:8px;display:inline-block}#list small{display:block;margin-left:12px}#list button:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#7c94a3;margin:0 6px 1px 0}
+#list .blocker:before,#list .high:before{background:#df5428}#list .investigate:before{background:#117dd1}
+img{display:block;width:100%}.explain{margin:10px 0 15px;border-left:4px solid #008179;padding:10px 15px;background:#edf7f6}footer{margin-top:12px}#labels{font-size:13px;font-weight:600}#labels span{background:#eff3f6;border-radius:5px;margin:2px;display:inline-block;padding:3px 7px}
+@media(max-width:850px){article{display:block}main{padding:12px}aside{margin-bottom:10px}#list{display:flex;overflow:auto}#list button{min-width:175px}section{padding:12px}}
+#evidence{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(230px,1fr);gap:20px;margin-top:12px}
+#mapHome,#facts{min-width:0}#map{font-size:13px}#facts{padding:9px 0;overflow-wrap:anywhere}#facts p{margin:8px 0 15px}
+#facts h3{margin:5px 0;font-size:17px}#check{font-size:14px;padding:10px 12px}
+#detailImage{border:0;border-radius:12px;width:min(1350px,96vw);color:inherit}#detailImage img{min-width:880px}#detailImage::backdrop{background:#102e42a8}#detailImage .row{position:sticky;left:0;top:0;background:white}
+#sections{border-top:1px solid #d5e0e5;margin-top:12px;padding-top:10px}#sections h3{font-size:16px}
+#labels{margin:6px 0}#map button,#pose{padding:6px 9px;font-size:13px}#mapCount{margin-left:3px;font-weight:650}#modes{display:flex;gap:4px;flex-wrap:wrap}
+.stage{position:relative;margin:8px 0}.stage canvas{width:100%;max-width:none;height:clamp(300px,37vh,440px);touch-action:none;display:block;cursor:grab;background:#f4f8fa;border-radius:9px}
+.stage canvas:active{cursor:grabbing}.zoom,#pose,#hover{position:absolute}.zoom{bottom:9px;right:9px;display:flex;gap:4px}#pose{top:9px;right:9px;width:auto;background:#ffffffed}#hover{font-size:12px;font-weight:600;pointer-events:none;background:#17394dec;color:white;padding:5px 9px;border-radius:5px;max-width:90%;z-index:2}
+.legend{gap:7px;justify-content:flex-start;font-size:12px;color:#405c6a}.legend span{display:inline-flex;align-items:center}.legend span[hidden]{display:none}.legend span:last-child{margin-left:auto}
+i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.blue{background:#076ad6}.red{background:#cf3822}.ring{border:2px solid #ffbd24;outline:1px solid #633700}
+.help{display:block;font-size:12px;margin-top:5px}#large{width:min(1340px,96vw);max-width:96vw;padding:16px;border:0;border-radius:12px;color:inherit}#large::backdrop{background:#102e42a8}#large canvas{height:clamp(250px,calc(92vh - 200px),850px)}#large #enlarge{display:none}.dialogTitle{margin-bottom:10px}
+@media(max-width:1120px){article{grid-template-columns:235px minmax(0,1fr)}#evidence{grid-template-columns:minmax(0,1fr) 210px;gap:12px}section{padding:13px}.legend span:last-child{margin:0}}
+@media(max-width:980px){#evidence{display:block}#facts{padding:13px 0 0}.stats{gap:9px}.stats b{font-size:15px}#facts p{margin:4px 0 10px}}
+@media(max-width:540px){#map button,#pose{font-size:12px;padding:5px 6px}.dialogTitle{font-size:13px}.stage canvas{height:310px}#list{max-height:120px}.stats{padding:10px;justify-content:flex-start}.stats>div{flex:1 0 40%}h1{font-size:25px}#list button{min-width:162px}#sections h3{font-size:15px}}
+</style>
+<main><header><div><div class=key>Completed simulation · STEP comparison</div><h1>Areas to inspect</h1></div><nav><a href="overlay.html">3D accuracy overlay ↗</a><a href="clusters.json">Measurements ↗</a></nav></header>
+<div id=stats class=stats></div>
+<article><aside><select aria-label="Filter findings" id=filter><option value="">All findings</option><option value="first">Suggested first look</option><option value="review">Actionable findings</option><option value="ranked">Ranked only · C</option><option value="preview">Previews only · V</option><option>blocker</option><option>high</option><option>investigate</option><option>surface</option><option>accepted</option></select><div id=list></div></aside>
+<section><div class=row><div><div class=key id=badge></div><h2 id=title></h2></div><nav><button id=prev>← Prev</button><button id=next>Next →</button></nav></div>
+<div id=body>
+<div id=evidence>
+<div id=mapHome>
+<div id=map>
+<div class="row mapbar"><div id=modes role=group aria-label="Region display">
+<button data-mode=all aria-pressed=true>All clusters <span id=mapCount></span></button><button data-mode=selected aria-pressed=false>Selected on part</button><button data-mode=isolated aria-pressed=false>Isolate</button>
+</div><button id=enlarge>Enlarge ↗</button></div>
+<div class=stage>
+<canvas id=cloud aria-label="STEP model and highlighted regions. Drag or use arrow keys to rotate. Select a marker to inspect it." tabindex=0></canvas>
+<div id=hover hidden></div>
+<div class=zoom><button id=zin aria-label="Zoom in on selection">+</button><button id=zout aria-label="Zoom out">−</button><button id=reset>Reset</button></div>
+<select id=pose aria-label="View direction"><option value=iso>Isometric</option><option value=top>Top · +Z</option><option value=bottom>Bottom · −Z</option><option value=front>Front · −Y</option><option value=back>Back · +Y</option><option value=right>Right · +X</option><option value=left>Left · −X</option><option value=custom disabled>Free orbit</option></select>
+</div>
+<div class="row legend"><span id=goldKey><i style="background:#ffa600"></i>Selected</span><span><i class=ring></i>Section focus</span><span><i class=blue></i>Excess</span><span><i class=red></i>Missing</span><span>Pale areas are behind the surface</span></div>
+<small class=help>Drag to rotate · Click a dot to inspect · + zooms toward the ring</small>
+</div></div>
+<div id=facts><div class=key>Selected region</div><h3><i id=regionKey></i><span id=locId></span></h3>
+<div id=check class=explain></div>
+<div class=key>Location on the STEP</div><p id=details></p>
+<div id=faces><div class=key>Nearby faces</div><div id=labels></div><small>Face numbers follow the original STEP import order.</small></div>
+<p id=disposition></p>
+</div></div>
+<div id=sections><div class="row"><h3>Sections through the ring</h3><small>Select the image to enlarge</small></div><a id=imageLink target="_blank"><img id=pic alt="Three cross-sections through the selected region"></a></div>
+<dialog id=detailImage><div class=row><b>Sections through the ring</b><button onclick="this.closest('dialog').close()">Close ✕</button></div><img alt="Enlarged cross-sections"></dialog>
+<dialog id=large><div class="row dialogTitle"><h3 id=bigtitle></h3><nav><button id=bigprev>← Prev</button><button id=bignext>Next →</button><button id=close>Close ✕</button></nav></div></dialog>
+</div>
+</section></article>
+<footer id=note></footer></main>
+<script>
+CLUSTER_MODEL_SCRIPT
+const data=CLUSTER_DATA;
+const $=id=>document.getElementById(id);
+const names={extra_connection:'Unplanned connection',blocked_passage:'Blocked passage',missing_core:'Deep missing material',edge_loss:'Check thin edge',excess_core:'Excess material',shallow_missing:'Shallow loss',shallow_excess:'Shallow excess'};
+const mm=x=>x.toLocaleString('en',{maximumFractionDigits:4});
+function showSummary(){
+ const release=data.release,m=data.metrics;
+ const pct=v=>v==null?'—':(100*v).toFixed(2)+'%';
+ const title=m.finished_part_basis==='estimated'?'Finished-part IoU · est.':'Finished-part IoU';
+ for(const [key,value] of [[title,pct(m.finished_part_iou)],['Scoped IoU',pct(m.scoped_iou)],['Release check',release.status==='unplanned_connection'?'Failed · still connected':release.status.replaceAll('_',' ')],['Passage obstructions',data.passages.blocked_intervals],['Scoped excess',mm(data.summary.excess.voxels*data.pitch**3)+' mm³'],['Missing',mm(data.summary.missing.voxels*data.pitch**3)+' mm³'],['Grid / screen',mm(data.pitch)+' / '+mm(data.screen)+' mm']]){
+ const div=document.createElement('div'),label=document.createElement('small'),n=document.createElement('b');
+ label.textContent=key;n.textContent=value;div.append(label,n);$('stats').append(div)}
+ $('note').textContent='Prioritized review of simulation samples. Regions can overlap. Screen distances are not acceptance tolerances. '+data.more+' additional visual previews (V) beyond the ranked findings (C). The map shows screened candidates. See measurements for screening limits.';
+}
+let rows=[],index=0;
+const updateModel=clusterModel(data,id=>select(rows.findIndex(row=>row.id===id)));
+$('imageLink').onclick=e=>{
+ e.preventDefault();
+ $('detailImage').querySelector('img').src=$('pic').src;
+ $('detailImage').showModal();$('detailImage').scrollLeft=0;
+};
+$('enlarge').onclick=()=>{
+ $('large').append($('map'));$('large').showModal();$('cloud').focus();
+};
+$('close').onclick=()=>$('large').close();
+$('large').onclose=()=>{$('mapHome').append($('map'));$('enlarge').focus({preventScroll:true})};
+$('bigprev').onclick=()=>select(index-1);$('bignext').onclick=()=>select(index+1);
+window.addEventListener('hashchange',()=>{$('filter').value='';load()});
+function load(){
+ const filter=$('filter').value;
+ rows=filter==='first'?data.rows.filter(r=>data.triage?.inspect_ids.includes(r.id)):
+  filter==='review'?data.rows.filter(r=>r.review?.representative):filter==='ranked'?data.rows:filter==='preview'?data.previews:
+  [...data.rows,...data.previews].filter(r=>!filter||r.priority===filter);
+ $('list').replaceChildren();
+ rows.forEach((r,i)=>{
+ const b=document.createElement('button'),id=document.createElement('span'),value=document.createElement('small');
+ b.className=r.priority;id.textContent=r.id;value.textContent=(r.details.blocked_mm?mm(r.details.blocked_mm)+' mm blocked':mm(r.volume_mm3)+' mm³')+' · '+r.priority;
+ b.append(id,names[r.kind],value);b.onclick=()=>select(i);$('list').append(b)});
+ select(Math.max(0,rows.findIndex(r=>r.id===location.hash.slice(1))));
+}
+function select(i){
+ $('body').hidden=!rows.length;$('prev').disabled=$('next').disabled=!rows.length;
+ if(!rows.length){$('title').textContent='No regions in this selection';$('badge').textContent='See release status and review limits';return}
+ index=(i+rows.length)%rows.length;const r=rows[index];
+ [...$('list').children].forEach((el,k)=>el.setAttribute('aria-pressed',k===index));
+ const box=$('list'),el=box.children[index],listRect=box.getBoundingClientRect(),itemRect=el.getBoundingClientRect();
+ if(itemRect.top<listRect.top)box.scrollTop+=itemRect.top-listRect.top;
+ if(itemRect.bottom>listRect.bottom)box.scrollTop+=itemRect.bottom-listRect.bottom;
+ if(itemRect.left<listRect.left||itemRect.right>listRect.right)box.scrollLeft+=itemRect.left-listRect.left;
+ $('badge').textContent=r.id+' · '+r.priority+' · '+mm(r.volume_mm3)+' mm³';
+ $('title').textContent=names[r.kind]+(r.details.axis?' · '+r.details.axis.toUpperCase()+' Ø'+mm(r.details.diameter_mm)+' mm':'');
+ const preview=r.id.startsWith('V');
+ $('bigtitle').textContent=r.id+' · '+$('title').textContent;
+ $('sections').hidden=preview&&!r.image;
+ if(!$('sections').hidden)$('imageLink').href=$('pic').src=r.image||r.id+'.png';
+ $('faces').hidden=!r.candidate_faces.length;
+ $('check').textContent=(r.details.blocked_mm?mm(r.details.blocked_mm)+' mm fully blocked across '+r.details.centers_per_disk+' samples per disk. ':'')+r.next_check;
+ $('labels').replaceChildren();r.candidate_faces.forEach(f=>{let tag=document.createElement('span');tag.textContent='#'+f.index+' · '+f.type.toLowerCase();$('labels').append(tag)});
+ const peak=r.details.target_distance_sample_mm?.maximum;
+ $('details').textContent='Focus XYZ  '+r.focus_mm.map(mm).join(', ')+' mm. Extents  '+r.bounds_mm.max.map((x,j)=>mm(x-r.bounds_mm.min[j])).join(' × ')+' mm.'+(peak==null?'':' Peak sampled distance to target '+mm(peak)+' mm.');
+ $('disposition').textContent=(preview?'Visual preview only · No saved operation trace. ':'')+r.related_regions.join(' · ')+(r.disposition==='review'?'':' · '+r.disposition);
+ if(r.spread){
+   const s=r.spread,lead=r.review.representative;
+   const why=lead?(lead===r.id?'Representative':'See '+lead)+' · '+r.review.reasons.join(', ').replaceAll('_',' '):'Summary only';
+   $('details').textContent+=' '+why+'. '+s.shape+' · oriented spans '+s.principal_span_mm.map(mm).join(' × ')+' mm'+(s.sampled?' (sampled)':'')+'. P95 '+mm(r.details.target_distance_sample_mm.p95)+' mm.';
+ }
+ updateModel(r,rows);
+ if(location.hash!=='#'+r.id) history.replaceState(null,'','#'+r.id);
+}
+$('prev').onclick=()=>select(index-1);$('next').onclick=()=>select(index+1);$('filter').onchange=load;
+showSummary();load();
+</script></html>

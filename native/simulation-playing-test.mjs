@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import vm from 'node:vm';
+const source=await readFile('native/simulation-bridge.js','utf8'),start=source.indexOf('function setSimulationPlaying('),end=source.indexOf('\nfunction ',start+1);
+let running=false,playClicks=0,speedClicks=0;
+const area={add:offset=>({readPointer:()=>offset===0xc8?'group':{isNull:()=>false,play:true}})};
+const context=vm.createContext({qt:{inherits:()=>true},Memory:{allocUtf8String:x=>x},readSimulationState:()=>({active:true,engine:{running}}),readStatus:()=>({designArea:'area'}),ptr:()=>area,widgets:{},exported:name=>name.includes('?button@')?()=>({speed:true,isNull:()=>false}):button=>{if(button.speed){speedClicks++;running=true;}else{playClicks++;running=!running;}}});
+vm.runInContext(source.slice(start,end),context);
+assert.equal(context.setSimulationPlaying({playing:true,speed:20}).state.engine.running,true);assert.equal(playClicks,0,'Speed selection can start playback: do not toggle it back off using stale state');assert.equal(speedClicks,1);
+context.setSimulationPlaying({playing:false});assert.equal(running,false);assert.equal(playClicks,1);
+context.setSimulationPlaying({playing:true});assert.equal(running,true);assert.equal(playClicks,2);
+context.setSimulationPlaying({playing:true});assert.equal(playClicks,2,'Already playing is idempotent');
+console.log('Playback speed: re-read state after speed change, stop/start and idempotence passed');

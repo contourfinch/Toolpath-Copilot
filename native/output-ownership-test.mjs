@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+const source=await readFile('native/path-geometry.js','utf8');
+const context=vm.createContext({boundsInSetupFrame:(b,k)=>k===0?b:{min:[-b.max[0],b.min[1],-b.max[2]],max:[-b.min[0],b.max[1],-b.min[2]]}});
+vm.runInContext(source.slice(source.indexOf('function summarizeGeneratedGeometry(')),context);
+const meshes=new Map([['owned',{id:'owned',vertex_count:2,bounds_world_mm:{min:[1,2,3],max:[4,5,6]}}],['empty',{id:'empty',vertex_count:0,bounds_world_mm:{min:[0,0,0],max:[0,0,0]}}]]);
+const inspect=(ids,key=0)=>context.summarizeGeneratedGeometry({key,path:{id:'p',emPathState:1,gcodemeshuuidmap:{0:ids}}},meshes);
+assert.equal(inspect(['owned']).generated_geometry_present,true);
+meshes.set('dense',{...meshes.get('owned'),id:'dense',vertex_count:1479946});
+assert.equal(inspect(['dense']).generated_geometry_present,true,'Dense rotary output is owned even when optional metrics are unavailable');
+for(const ids of [[],['missing'],['owned','missing'],['owned','empty']])assert.equal(inspect(ids).generated_geometry_present,false);
+assert.deepEqual(JSON.parse(JSON.stringify(inspect(['owned'],1).meshes[0].bounds_setup_mm)),{min:[-4,2,-6],max:[-1,5,-3]});
+console.log('Output ownership: missing/empty meshes rejected, setup-frame bounds and owned output verified');

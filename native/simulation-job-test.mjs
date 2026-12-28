@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {createSimulationJob} from './simulation-job.mjs';
+
+let now=0,resolve,reject,calls=0;
+const events=[],job=createSimulationJob({record:event=>events.push(event),now:()=>now});
+const pending=await job.start(()=>{calls++;return new Promise((yes,no)=>{resolve=yes;reject=no;});},{wait_seconds:0.01});
+assert.equal(pending.pending,true);assert.equal(calls,1);
+assert.throws(()=>job.clear(),/pending/);
+await job.start(()=>{calls++;},{wait_seconds:0});assert.equal(calls,1,'A second request must not invoke native startup again');
+now=119999;assert.equal(job.snapshot().recovery_eligible,false);
+now=120000;assert.equal(job.snapshot().recovery_eligible,true);
+job.update('preview_thumbnail');assert.equal(job.snapshot().recovery_eligible,false);
+now+=60000;job.update('preview_thumbnail');assert.equal(job.snapshot().stage_elapsed_ms,60000,'Repeated heartbeat/stage is not progress');
+now=600000;job.update('preview_loading');assert.equal(job.snapshot().recovery_eligible,true,'Total wall-clock budget still applies');
+reject(Error('Target exited'));
+const failed=await job.wait(1);assert.equal(failed.pending,false);assert.equal(failed.startup.state,'failed');assert.equal(failed.result.isError,true);
+assert.equal(job.snapshot().result,undefined,'Cached status does not duplicate tool output');
+job.clear();assert.equal(job.snapshot(),null);
+const completed=await job.start(async()=>({structuredContent:{ok:true}}),{wait_seconds:1});
+assert.equal(completed.pending,false);assert.equal(completed.startup.state,'completed');
+const duration=completed.startup.elapsed_ms;now+=5000;assert.equal(job.snapshot().elapsed_ms,duration,'Startup duration stops at completion');
+assert.ok(events.some(e=>e.phase==='failed'));
+console.log('Preview jobs: bounded responses, single native owner, stale/total budgets and late failure/completion passed');

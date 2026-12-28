@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {waitForSimulation} from './simulation-wait.mjs';
+let clock=0,calls=0;
+const sleep=async ms=>{clock+=ms;};
+let result=await waitForSimulation(async()=>({active:true,playback:{value:1000,minimum:0,maximum:1000},engine:{finished:++calls>2,pending_seek:false,pending_load:false}}),{wait_seconds:2},sleep,()=>clock);
+assert.equal(result.engine.finished,true);assert.equal(result.wait_timed_out,false);assert.equal(calls,3);
+clock=0;calls=0;
+result=await waitForSimulation(async()=>({active:true,engine:{finished:true,pending_seek:true}}),{wait_seconds:1},sleep,()=>clock);
+assert.equal(result.wait_timed_out,true);assert.equal(clock,1000);
+result=await waitForSimulation(async()=>({active:false}),{wait_seconds:20},()=>{throw new Error('Inactive preview must not poll');});
+assert.equal(result.wait_timed_out,false);
+clock=0;calls=0;
+result=await waitForSimulation(async()=>({active:true,engine:{session_present:++calls>1,pending_load:calls===1}}),{wait_seconds:2,wait_until:'ready'},sleep,()=>clock);
+assert.equal(result.engine.session_present,true);assert.equal(result.wait_timed_out,false);assert.equal(calls,2);
+clock=0;calls=0;
+result=await waitForSimulation(async()=>({active:true,engine:{running:++calls>1}}),{wait_seconds:2,wait_until:'running'},sleep,()=>clock);
+assert.equal(result.engine.running,true);assert.equal(calls,2);
+clock=0;calls=0;
+result=await waitForSimulation(async()=>({active:true,engine:{finished:true,pending_load:false,pending_seek:false},playback:{value:++calls>1?1000:736,minimum:0,maximum:1000}}),{wait_seconds:2},sleep,()=>clock);
+assert.equal(result.playback.value,1000);assert.equal(calls,2,'Engine completion can precede playback endpoint; wait for both');
+clock=0;calls=0;
+result=await waitForSimulation(async()=>({active:true,path_ids:['p'],engine:++calls===1?{finished:true,pending_load:false,pending_seek:false,requested_fraction:1}:{session_present:false,pending_load:false,pending_seek:false,requested_fraction:1},playback:{value:calls===1?736:1000,minimum:0,maximum:1000}}),{wait_seconds:2},sleep,()=>clock);
+assert.equal(result.wait_timed_out,false);assert.equal(result.engine.finished,undefined);
+assert.equal(result.completion_evidence.finished_state.engine.finished,true,'Keep actual completion evidence when native disposes the session before the slider update');
+result=await waitForSimulation(async()=>({active:true,path_ids:['p'],engine:{pending_load:false,pending_seek:false,session_present:false},playback:{value:1000,minimum:0,maximum:1000},completion_evidence:{native_finished_observation:{finished:true,path_ids:['p']}}}));
+assert.equal(result.completion_evidence.native_finished_observation.finished,true);
+for(const wait_until of ['ready','running']){
+  result=await waitForSimulation(async()=>({active:true,path_ids:['p'],engine:{pending_load:false,pending_seek:false,session_present:false},playback:{value:1000,minimum:0,maximum:1000},completion_evidence:{native_finished_observation:{finished:true,path_ids:['p']}}}),{wait_seconds:20,wait_until},()=>{throw Error('A completed preview must not wait for an earlier transient state');});
+  assert.equal(result.wait_timed_out,false);
+}
+console.log('Simulation wait: completion, pending work, deadline and exited preview verified without extra agent calls');

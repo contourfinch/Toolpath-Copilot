@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAM studio · Project review</title>
+<link rel="stylesheet" href="dashboard.css"><script defer src="three.min.js"></script><script defer src="manifest.js"></script><script defer src="viewer.js"></script></head>
+<body>
+<header><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M21 3 38 12 21 21 4 12Z M4 17 21 26 38 17 M4 23 21 32 38 23 M4 29 21 38 38 29" stroke="currentColor" fill="none" stroke-width="2.6"/></svg>
+<div><small>CAM WORKSPACE</small><h1 id="title"></h1></div><div class="grow"></div><span id="phase"></span><code id="rev"></code></header>
+<nav id="views"></nav>
+<main><aside><h2 id="listTitle">Project</h2><div id="tools"></div><div id="list"></div><p id="note"></p></aside>
+<section><div class="toolbar"><div id="angles"></div><button id="showOrigin" hidden aria-pressed="true">Hide origin</button><div class="grow"></div>
+<label>Opacity <input id="alpha" type="range" min="10" max="100" value="100"></label>
+<select id="clip" aria-label="Section direction"><option value="">Section off</option><option>X</option><option>Y</option><option>Z</option></select>
+<input type="range" aria-label="Section position" id="slice" min="0" max="100" value="50" hidden></div>
+<div id="space"><div id="scenes"></div><img id="film" alt="Captured Studio Preview" hidden>
+<canvas id="datum" hidden aria-label="Work origin and setup axes"></canvas><span id="wait">Loading project…</span><div id="legend"></div><div id="hint">Drag to orbit · Shift + drag to pan · Wheel to zoom</div></div>
+<div id="analysis" hidden>
+<div class="signal"><strong id="state"></strong><b id="motion"></b><span id="why"></span><span class="grow"></span><span id="basis"></span></div>
+<div class="chartHead"><strong id="rate"></strong><span id="bin"></span><div class="grow"></div><button id="entryJump">Next entry</button><button id="redJump">Next red</button><button id="detail" aria-pressed="false">Close-up</button><button id="peak">Largest peak</button></div>
+<canvas id="chart" aria-label="Estimated removal by distance, click a bar to inspect"></canvas>
+</div>
+<div id="transport" hidden><button id="previous" aria-label="Previous interval">‹</button><button id="play">Play</button><input id="progress" type="range" aria-label="Timeline" min="0" value="0"><button id="next" aria-label="Next interval">›</button><output id="time"></output></div>
+<footer id="metrics"></footer></section></main>
+</body></html>

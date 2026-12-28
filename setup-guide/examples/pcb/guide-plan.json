@@ -1,0 +1,756 @@
+{
+  "title": "PCB guide example - synthetic artwork, no calculated CAM",
+  "units": "mm",
+  "fixture_mesh_file": "fixture.json",
+  "pcb_stock": {
+    "stock_mm": {
+      "length": 60,
+      "width": 50,
+      "height": 1.5
+    },
+    "artwork_offset_mm": [
+      0,
+      0
+    ],
+    "outline_points_mm": [
+      [
+        -20,
+        -15
+      ],
+      [
+        20,
+        -15
+      ],
+      [
+        20,
+        15
+      ],
+      [
+        -20,
+        15
+      ]
+    ],
+    "faces": {
+      "top": {
+        "copper_svg_file": "top.svg",
+        "copper_color": "#C83434",
+        "mask_gerber_file": "mask.gbr"
+      },
+      "bottom": {
+        "copper_svg_file": "bottom.svg",
+        "copper_color": "#4D7FC4",
+        "mask_gerber_file": "mask.gbr"
+      }
+    },
+    "holes": [
+      {
+        "id": "lead",
+        "group": "component",
+        "center_mm": [
+          -10,
+          0
+        ],
+        "diameter_mm": 1
+      },
+      {
+        "id": "mount",
+        "group": "mount",
+        "center_mm": [
+          10,
+          0
+        ],
+        "diameter_mm": 2
+      }
+    ],
+    "registration_holes": [
+      {
+        "id": "reg-left",
+        "group": "waste",
+        "center_mm": [
+          -25,
+          0
+        ],
+        "diameter_mm": 3
+      },
+      {
+        "id": "reg-right",
+        "group": "waste",
+        "center_mm": [
+          25,
+          0
+        ],
+        "diameter_mm": 3
+      }
+    ],
+    "isolation_width_mm": 0.2,
+    "profile": {
+      "side": "bottom",
+      "cutter_diameter_mm": 1,
+      "end_depth_mm": 2.1,
+      "tabs": [
+        {
+          "center_mm": [
+            0,
+            -15
+          ],
+          "width_mm": 6,
+          "native_height_mm": 1.4
+        },
+        {
+          "center_mm": [
+            20,
+            0
+          ],
+          "width_mm": 6,
+          "native_height_mm": 1.4
+        },
+        {
+          "center_mm": [
+            0,
+            15
+          ],
+          "width_mm": 6,
+          "native_height_mm": 1.4
+        },
+        {
+          "center_mm": [
+            -20,
+            0
+          ],
+          "width_mm": 6,
+          "native_height_mm": 1.4
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "id": "seat",
+      "title": "Seat the copper-clad blank",
+      "phase": "PCB process",
+      "datum": "CAM XY zero: stock center. Z zero: stock top. Locate the stock edges with a suitable probe, compensate its radius and use half-stock offsets. Re-establish Z after coating.",
+      "instructions": [
+        "Seat the copper-clad blank. Keep waste registration and datum lands clear of coating; retain support until manual release."
+      ],
+      "contact_description": "Adhesive backing on sacrificial MDF; no screws inside cutter sweep. Pins in off-board waste.",
+      "tool": "Manual setup",
+      "fixture_mode": "bed_clamps",
+      "part_to_cam_column_major": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "part_to_fixture_column_major": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        6.75,
+        1
+      ],
+      "pcb_action": {
+        "kind": "seat",
+        "side": "top"
+      }
+    },
+    {
+      "id": "register",
+      "title": "Make registration holes in waste",
+      "phase": "PCB process",
+      "datum": "CAM XY zero: stock center. Z zero: stock top. Locate the stock edges with a suitable probe, compensate its radius and use half-stock offsets. Re-establish Z after coating.",
+      "instructions": [
+        "Make registration holes in waste. Keep waste registration and datum lands clear of coating; retain support until manual release."
+      ],
+      "contact_description": "Adhesive backing on sacrificial MDF; no screws inside cutter sweep. Pins in off-board waste.",
+      "tool": "Declared registration cutter",
+      "fixture_mode": "bed_clamps",
+      "part_to_cam_column_major": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "part_to_fixture_column_major": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        6.75,
+        1
+      ],
+      "pcb_action": {
+        "kind": "register",
+        "side": "top"
+      }
+    },
+    {
+      "id": "top-copper",
+      "title": "Isolate top copper tracks",
+      "phase": "PCB process",
+      "datum": "CAM XY zero: stock center. Z zero: stock top. Locate the stock edges with a suitable probe, compensate its radius and use half-stock offsets. Re-establish Z after coating.",
+      "instructions": [
+        "Isolate top copper tracks. Keep waste registration and datum lands clear of coating; retain support until manual release."
+      ],
+      "contact_description": "Adhesive backing on sacrificial MDF; no screws inside cutter sweep. Pins in off-board waste.",
+      "tool": "Declared isolation engraving bit",
+      "fixture_mode": "bed_clamps",
+      "part_to_cam_column_major": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "part_to_fixture_column_major": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        6.75,
+        1
+      ],
+      "pcb_action": {
+        "kind": "isolate",
+        "side": "top"
+      }
+    },
+    {
+      "id": "top-coat",
+      "title": "Apply and cure top solder mask",
+      "phase": "PCB process",
+      "datum": "CAM XY zero: stock center. Z zero: stock top. Locate the stock edges with a suitable probe, compensate its radius and use half-stock offsets. Re-establish Z after coating.",
+      "instructions": [
+        "Apply and cure top solder mask. Keep waste registration and datum lands clear of coating; retain support until manual release."
+      ],
+      "contact_description": "Adhesive backing on sacrificial MDF; no screws inside cutter sweep. Pins in off-board waste.",
+      "tool": "Manual coating and curing",
+      "fixture_mode": "bed_clamps",
+      "part_to_cam_column_major": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "part_to_fixture_column_major": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        6.75,
+        1
+      ],
+      "pcb_action": {
+        "kind": "coat_cure",
+        "side": "top"
+      }
+    },
+    {
+      "id": "top-open",
+      "title": "Remove cured mask over top pads",
+      "phase": "PCB process",
+      "datum": "CAM XY zero: stock center. Z zero: stock top. Locate the stock edges with a suitable probe, compensate its radius and use half-stock offsets. Re-establish Z after coating.",
+      "instructions": [
+        "Remove cured mask over top pads. Keep waste registration and datum lands clear of coating; retain support until manual release."
+      ],
+      "contact_description": "Adhesive backing on sacrificial MDF; no screws inside cutter sweep. Pins in off-board waste.",
+      "tool": "Declared mask-removal cutter",
+      "fixture_mode": "bed_clamps",
+      "part_to_cam_column_major": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "part_to_fixture_column_major": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        6.75,
+        1
+      ],
+      "pcb_action": {
+        "kind": "open_mask",
+        "side": "top"
+      }
+    },
+    {
+      "id": "flip",
+      "title": "Turn over using waste registration",
+      "phase": "PCB process",
+      "datum": "CAM XY zero: stock center. Z zero: stock top. Locate the stock edges with a suitable probe, compensate its radius and use half-stock offsets. Re-establish Z after coating.",
+      "instructions": [
+        "Turn over using waste registration. Keep waste registration and datum lands clear of coating; retain support until manual release."
+      ],
+      "contact_description": "Adhesive backing on sacrificial MDF; no screws inside cutter sweep. Pins in off-board waste.",
+      "tool": "Manual Y180 flip",
+      "fixture_mode": "bed_clamps",
+      "part_to_cam_column_major": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "part_to_fixture_column_major": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        6.75,
+        1
+      ],
+      "pcb_action": {
+        "kind": "flip",
+        "side": "bottom"
+      }
+    },
+    {
+      "id": "bottom-copper",
+      "title": "Isolate bottom copper tracks",
+      "phase": "PCB process",
+      "datum": "CAM XY zero: stock center. Z zero: stock top. Locate the stock edges with a suitable probe, compensate its radius and use half-stock offsets. Re-establish Z after coating.",
+      "instructions": [
+        "Isolate bottom copper tracks. Keep waste registration and datum lands clear of coating; retain support until manual release."
+      ],
+      "contact_description": "Adhesive backing on sacrificial MDF; no screws inside cutter sweep. Pins in off-board waste.",
+      "tool": "Declared isolation engraving bit",
+      "fixture_mode": "bed_clamps",
+      "part_to_cam_column_major": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "part_to_fixture_column_major": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        6.75,
+        1
+      ],
+      "pcb_action": {
+        "kind": "isolate",
+        "side": "bottom"
+      }
+    },
+    {
+      "id": "bottom-coat",
+      "title": "Apply and cure bottom solder mask",
+      "phase": "PCB process",
+      "datum": "CAM XY zero: stock center. Z zero: stock top. Locate the stock edges with a suitable probe, compensate its radius and use half-stock offsets. Re-establish Z after coating.",
+      "instructions": [
+        "Apply and cure bottom solder mask. Keep waste registration and datum lands clear of coating; retain support until manual release."
+      ],
+      "contact_description": "Adhesive backing on sacrificial MDF; no screws inside cutter sweep. Pins in off-board waste.",
+      "tool": "Manual coating and curing",
+      "fixture_mode": "bed_clamps",
+      "part_to_cam_column_major": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "part_to_fixture_column_major": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        6.75,
+        1
+      ],
+      "pcb_action": {
+        "kind": "coat_cure",
+        "side": "bottom"
+      }
+    },
+    {
+      "id": "bottom-open",
+      "title": "Remove cured mask over bottom pads",
+      "phase": "PCB process",
+      "datum": "CAM XY zero: stock center. Z zero: stock top. Locate the stock edges with a suitable probe, compensate its radius and use half-stock offsets. Re-establish Z after coating.",
+      "instructions": [
+        "Remove cured mask over bottom pads. Keep waste registration and datum lands clear of coating; retain support until manual release."
+      ],
+      "contact_description": "Adhesive backing on sacrificial MDF; no screws inside cutter sweep. Pins in off-board waste.",
+      "tool": "Declared mask-removal cutter",
+      "fixture_mode": "bed_clamps",
+      "part_to_cam_column_major": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "part_to_fixture_column_major": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        6.75,
+        1
+      ],
+      "pcb_action": {
+        "kind": "open_mask",
+        "side": "bottom"
+      }
+    },
+    {
+      "id": "holes",
+      "title": "Drill board holes after both masks",
+      "phase": "PCB process",
+      "datum": "CAM XY zero: stock center. Z zero: stock top. Locate the stock edges with a suitable probe, compensate its radius and use half-stock offsets. Re-establish Z after coating.",
+      "instructions": [
+        "Drill board holes after both masks. Keep waste registration and datum lands clear of coating; retain support until manual release."
+      ],
+      "contact_description": "Adhesive backing on sacrificial MDF; no screws inside cutter sweep. Pins in off-board waste.",
+      "tool": "Declared drills for actual diameters",
+      "fixture_mode": "bed_clamps",
+      "part_to_cam_column_major": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "part_to_fixture_column_major": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        6.75,
+        1
+      ],
+      "pcb_action": {
+        "kind": "drill",
+        "side": "bottom",
+        "groups": [
+          "component",
+          "mount"
+        ]
+      }
+    },
+    {
+      "id": "profile",
+      "title": "Cut outline, leaving four holding tabs",
+      "phase": "PCB process",
+      "datum": "CAM XY zero: stock center. Z zero: stock top. Locate the stock edges with a suitable probe, compensate its radius and use half-stock offsets. Re-establish Z after coating.",
+      "instructions": [
+        "Cut outline, leaving four holding tabs. Keep waste registration and datum lands clear of coating; retain support until manual release."
+      ],
+      "contact_description": "Adhesive backing on sacrificial MDF; no screws inside cutter sweep. Pins in off-board waste.",
+      "tool": "Declared 1 mm outside-profile cutter",
+      "fixture_mode": "bed_clamps",
+      "part_to_cam_column_major": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "part_to_fixture_column_major": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        6.75,
+        1
+      ],
+      "pcb_action": {
+        "kind": "profile",
+        "side": "bottom"
+      }
+    },
+    {
+      "id": "release",
+      "title": "Cut tabs manually, dress edges and release tape",
+      "phase": "PCB process",
+      "datum": "CAM XY zero: stock center. Z zero: stock top. Locate the stock edges with a suitable probe, compensate its radius and use half-stock offsets. Re-establish Z after coating.",
+      "instructions": [
+        "Cut tabs manually, dress edges and release tape. Keep waste registration and datum lands clear of coating; retain support until manual release."
+      ],
+      "contact_description": "Adhesive backing on sacrificial MDF; no screws inside cutter sweep. Pins in off-board waste.",
+      "tool": "Manual finishing",
+      "fixture_mode": "bed_clamps",
+      "part_to_cam_column_major": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "part_to_fixture_column_major": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        6.75,
+        1
+      ],
+      "pcb_action": {
+        "kind": "release",
+        "side": "bottom"
+      }
+    }
+  ]
+}

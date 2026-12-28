@@ -1,0 +1,33 @@
+{
+  "name": "toolpath-copilot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local agent skills, interactive CAM and MCP for a verified Windows build of Makera Studio",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.20.0"
+  },
+  "scripts": {
+    "start": "node native/mcp-server.mjs",
+    "studio:repair-preview": "node native/client.mjs simulation_repair_display",
+    "studio:hover": "powershell -NoProfile -File scripts/hover-inspector.ps1",
+    "studio:face-labels": "powershell -NoProfile -File scripts/face-labels.ps1",
+    "test": "node scripts/test.mjs",
+    "cam:new": "node scripts/new-cam-project.mjs",
+    "cam:check": "node scripts/check-cam.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.3.1",
+    "frida": "17.23.2",
+    "zod": "4.6.6"
+  },
+  "allowScripts": {
+    "frida@17.23.2": true
+  },
+  "overrides": {
+    "frida": {
+      "minimatch": "11.0.1"
+    }
+  }
+}
