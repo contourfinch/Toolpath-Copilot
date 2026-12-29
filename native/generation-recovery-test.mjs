@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
+import {mkdir,mkdtemp,writeFile,readFile,realpath,rm,stat,symlink} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createHash} from 'node:crypto';
@@ -11,6 +11,23 @@ const digest=createHash('sha256').update('pinned').digest('hex');
 const cut={kind:'relief3d',name:'finish',object_ids:['target'],settings:{pocket_strategy:1,finishing:[true]}};
 try{
   await writeFile(executable,'pinned');
+  // Windows can expose the same project through a short TEMP path or a junction.
+  const project=join(root,'project'),alias=join(root,'alias');
+  const linkType=process.platform==='win32'?'junction':'dir';
+  await mkdir(project);
+  await symlink(project,alias,linkType);
+  const guard=generationProtection({root:alias,directory:join(alias,'checks','run'),mode:'evaluation'});
+  const enabled=await guard.enable(join(alias,'checks','run'));
+  assert.equal(enabled.checkpoint_directory,join(await realpath(project),'checks','run'));
+  assert.deepEqual(await guard.enable(enabled.checkpoint_directory),enabled);
+  await assert.rejects(guard.enable(alias),/under the project root/);
+  await assert.rejects(guard.enable(join(alias,'..','sibling')),/under the project root/);
+  const outside=join(root,'external');
+  await mkdir(outside);
+  await symlink(outside,join(project,'escape'),linkType);
+  await assert.rejects(guard.enable(join(alias,'escape','unexpected')),/under the project root/);
+  await assert.rejects(stat(join(outside,'unexpected')),{code:'ENOENT'});
+
   const first=session();
   await assert.rejects(first.guard.enable(join(root,'..','outside')),/under the project root/);
   const normal=await first.guard.run(cut,async()=>({ok:true}));

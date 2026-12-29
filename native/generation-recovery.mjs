@@ -24,11 +24,7 @@ export function generationProtection({connect,record,executable,expectedHash,pro
   return {enable,run,resume};
   async function enable(path){
     if(!isAbsolute(path))throw Error('Use an absolute recovery directory');
-    const base=root?await realpath(root):null;
-    if(base)assertInside(base,path);
-    await mkdir(path,{recursive:true});
-    const actual=await realpath(path);
-    if(base)assertInside(base,actual);
+    const actual=await checkpointDirectory(root,path);
     if(evaluation&&actual!==await realpath(directory))throw Error('Evaluation checkpoint directory is fixed');
     directory=actual;
     return {ok:true,checkpoint_directory:actual,policy:evaluation?'evaluation':'interactive',
@@ -146,9 +142,30 @@ export function generationProtection({connect,record,executable,expectedHash,pro
   }
 }
 
-function assertInside(base,path){
-  const child=relative(base,path);
-  if(!child||isAbsolute(child)||child==='..'||child.startsWith('..'+sep))throw Error('Checkpoint directory must be under the project root');
+function isChild(part){
+  return part!==''&&!isAbsolute(part)&&part!=='..'&&!part.startsWith('..'+sep);
+}
+
+async function checkpointDirectory(root,path){
+  if(!root){
+    await mkdir(path,{recursive:true});
+    return realpath(path);
+  }
+  // The first request may use a Windows short name or junction. Later runs
+  // reuse the canonical directory returned by enable().
+  const base=await realpath(root);
+  let child=relative(base,path);
+  if(!isChild(child))child=relative(root,path);
+  if(!isChild(child))throw Error('Checkpoint directory must be under the project root');
+  let current=base;
+  for(const name of child.split(sep)){
+    // Resolve each existing link before creating anything below it.
+    const next=join(current,name);
+    await mkdir(next,{recursive:true});
+    current=await realpath(next);
+    if(!isChild(relative(base,current)))throw Error('Checkpoint directory must be under the project root');
+  }
+  return current;
 }
 
 function operationDetails(request,path){

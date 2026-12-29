@@ -295,6 +295,9 @@ Inspection procedure, correction budgets and feature accounting belong in [the m
 `enable_generation_recovery` protects immediate creation, generation and travel
 trials with separate native checkpoints. Evaluation launchers enable it by
 default. Interactive recovery waits for approval via `resume_generation_recovery`.
+When a project root is configured, checkpoint directories must be beneath it.
+Windows short paths and project junctions are supported. A link leading outside
+the project is rejected before creating subdirectories under that link.
 Unattended runs permit one verified restore and one changed alternative.
 Neither retries the interrupted calculation. Recovery checks executable identity, native
 autosave integrity, placement, stock, setup order and generated vertex counts.
